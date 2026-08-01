@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto glass p-6 rounded-xl shadow-lg text-center">
+
+  {% if prediction is not none %}
+    {% set labels = {0: 'Normal', 1: 'Hypothyroid', 2: 'Hyperthyroid'} %}
+
+    <h2 class="text-2xl font-semibold">{{ labels[prediction] }}</h2>
+
+    <p class="mt-2 text-gray-700 dark:text-gray-300">
+      Estimated risk:
+      <span class="font-bold">{{ probability }}%</span>
+    </p>
+
+    <p class="mt-2">
+      Risk Level:
+      <span class="px-3 py-1 rounded-full
+        {% if risk == 'High' %} bg-red-500 text-white 
+        {% elif risk == 'Moderate' %} bg-yellow-400 text-black
+        {% else %} bg-green-500 text-white {% endif %}">
+        {{ risk }}
+      </span>
+    </p>
+
+    <!-- Selected Symptoms -->
+    {% if selected_symptoms %}
+    <div class="mt-6 text-left">
+      <h3 class="text-xl font-semibold">Selected Symptoms:</h3>
+      <ul class="list-disc pl-6">
+        {% for s in selected_symptoms %}
+        <li>{{ s }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Diet Recommendations -->
+    {% if diet_recommendations %}
+    <div class="mt-6 text-left">
+      <h3 class="text-xl font-semibold text-green-600">Diet Recommendations</h3>
+      <ul class="list-disc pl-6">
+        {% for d in diet_recommendations %}
+        <li>{{ d }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Exercise Recommendations -->
+    {% if exercise_recommendations %}
+    <div class="mt-6 text-left">
+      <h3 class="text-xl font-semibold text-blue-600">Exercise Recommendations</h3>
+      <ul class="list-disc pl-6">
+        {% for ex in exercise_recommendations %}
+        <li>{{ ex }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="mt-6">
+      <a href="/symptoms" class="px-4 py-2 bg-emerald-500 text-white rounded-full">Retake Assessment</a>
+    </div>
+
+  {% else %}
+    <p>No result to show.</p>
+  {% endif %}
+
+</div>
+<div style="text-align:center; margin-top: 20px;">
+    <a href="{{ url_for('analytics') }}">
+        <button style="
+            background-color:#4CAF50;
+            color:white;
+            padding:12px 25px;
+            border:none;
+            border-radius:8px;
+            font-size:16px;
+            cursor:pointer;">
+            View Analytics
+        </button>
+    </a>
+</div>
+
+{% endblock %}

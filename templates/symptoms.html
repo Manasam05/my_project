@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto glass p-6 rounded-xl shadow-lg">
+  <h2 class="text-2xl font-semibold text-sky-700 dark:text-white">Thyroid Symptom Assessment</h2>
+  <div class="mt-4">
+    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div id="progressBar" class="h-full bg-emerald-500 w-0 transition-all"></div>
+    </div>
+  </div>
+
+  <form method="POST" class="mt-6">
+    <!-- Step 1 -->
+    <div class="step">
+      <label class="block">Age</label>
+      <input name="age" type="number" required class="mt-1 p-2 w-full rounded-md" value="30">
+      <label class="block mt-3">Gender</label>
+      <select name="gender" class="mt-1 p-2 w-full rounded-md">
+        <option>Female</option>
+        <option>Male</option>
+      </select>
+      <div class="mt-4 flex justify-between">
+        <button type="button" class="prev-step hidden px-4 py-2 bg-gray-300 rounded-md">Back</button>
+        <button type="button" class="next-step px-4 py-2 bg-emerald-500 text-white rounded-md">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Body measures & labs -->
+    <div class="step hidden">
+      <label>Height (cm)</label>
+      <input name="height_cm" type="number" class="mt-1 p-2 w-full rounded-md" value="165">
+      <label class="block mt-3">Weight (kg)</label>
+      <input name="weight_kg" type="number" class="mt-1 p-2 w-full rounded-md" value="65">
+      <label class="block mt-3">Optional lab values (if known)</label>
+      <div class="grid grid-cols-3 gap-2 mt-2">
+        <input name="TSH" placeholder="TSH" class="p-2 rounded-md">
+        <input name="T3" placeholder="T3" class="p-2 rounded-md">
+        <input name="T4" placeholder="T4" class="p-2 rounded-md">
+      </div>
+      <div class="mt-4 flex justify-between">
+        <button type="button" class="prev-step px-4 py-2 bg-gray-300 rounded-md">Back</button>
+        <button type="button" class="next-step px-4 py-2 bg-emerald-500 text-white rounded-md">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Symptoms -->
+    <div class="step hidden">
+      <label class="block">Select symptoms you experience</label>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <label class="flex items-center gap-2"><input type="checkbox" name="fatigue"> Fatigue</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="weight_gain"> Weight Gain</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="hair_loss"> Hair Loss</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="cold_sensitivity"> Cold Sensitivity</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="constipation"> Constipation</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="sleepiness"> Sleepiness</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="swollen_neck"> Swollen Neck</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="mood_swings"> Mood Swings</label>
+      </div>
+
+      <div class="mt-4 flex justify-between">
+        <button type="button" class="prev-step px-4 py-2 bg-gray-300 rounded-md">Back</button>
+        <button type="submit" class="px-4 py-2 bg-sky-600 text-white rounded-md">Get Prediction</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

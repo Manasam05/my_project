@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto mt-10 glass p-6 rounded-xl shadow-lg">
+  <h2 class="text-2xl font-semibold text-black text-center">
+    ThyroCare Assistant 🤖
+  </h2>
+
+  <div id="chat-box" class="mt-6 bg-white dark:bg-slate-800 p-4 rounded-lg h-96 overflow-y-auto shadow-inner">
+    <div class="text-gray-500 text-center">Say "Hello" to start chatting!</div>
+  </div>
+
+  <div class="mt-4 flex gap-2">
+    <input
+      id="message-input"
+      type="text"
+      placeholder="Type your message..."
+      class="flex-1 p-2 rounded-md border focus:ring-2 focus:ring-sky-500 dark:bg-slate-700 dark:text-white"
+    />
+    <button
+      id="send-btn"
+      class="px-4 py-2 bg-emerald-500 text-white rounded-md hover:bg-emerald-600"
+    >
+      Send
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+  const socket = io();
+  const chatBox = document.getElementById("chat-box");
+  const input = document.getElementById("message-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  function appendMessage(sender, text) {
+    const msg = document.createElement("div");
+    msg.classList.add("my-2");
+    if (sender === "user") {
+      msg.innerHTML = `<div class='text-right'><span class='inline-block bg-sky-500 text-white px-3 py-2 rounded-lg'>${text}</span></div>`;
+    } else {
+      msg.innerHTML = `<div class='text-left'><span class='inline-block bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-gray-200 px-3 py-2 rounded-lg'>${text}</span></div>`;
+    }
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function sendMessage() {
+    const msg = input.value.trim();
+    if (!msg) return;
+    appendMessage("user", msg);
+    socket.emit("user_message", { message: msg });
+    input.value = "";
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  input.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  socket.on("bot_reply", (reply) => {
+    // reply is now a plain string
+    appendMessage("bot", reply);
+  });
+</script>
+{% endblock %}

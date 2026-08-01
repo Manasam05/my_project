@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto glass p-6 rounded-xl shadow-lg">
+
+    <h2 class="text-3xl font-semibold mb-4 text-center">Health Analytics Dashboard</h2>
+
+    <!-- Weekly Comparison Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+        <div class="p-4 rounded-xl bg-blue-500 text-white text-center shadow-md">
+            <h4 class="text-lg font-semibold">Previous Week Avg</h4>
+            <p class="text-2xl mt-1">{{ prev_week_avg }}%</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-green-500 text-white text-center shadow-md">
+            <h4 class="text-lg font-semibold">Current Week Avg</h4>
+            <p class="text-2xl mt-1">{{ current_week_avg }}%</p>
+        </div>
+
+        <div class="p-4 rounded-xl 
+            {% if change_pct >= 0 %} bg-emerald-600 {% else %} bg-red-500 {% endif %}
+            text-white text-center shadow-md">
+            <h4 class="text-lg font-semibold">Change</h4>
+            <p class="text-2xl mt-1">
+                {% if change_pct >= 0 %}
+                +{{ change_pct }}%
+                {% else %}
+                {{ change_pct }}%
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+
+    <!-- Graph Section -->
+    <div class="my-8">
+        <h3 class="text-xl font-semibold mb-2">Risk Trend (Last 14 Days)</h3>
+        <canvas id="riskChart" height="120"></canvas>
+    </div>
+
+    <div class="my-8">
+        <h3 class="text-xl font-semibold mb-2">Assessment Frequency (Last 14 Days)</h3>
+        <canvas id="countChart" height="120"></canvas>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mt-10 text-center">
+        <a href="/" class="px-6 py-2 bg-emerald-600 text-white rounded-full shadow-md">
+            Go Home
+        </a>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // These JSON values come from app.py
+    const labels = JSON.parse('{{ labels_json | safe }}');
+    const probs = JSON.parse('{{ probs_json | safe }}');
+    const counts = JSON.parse('{{ counts_json | safe }}');
+
+    // ------------------------ Risk Trend Chart ------------------------
+    const ctx1 = document.getElementById('riskChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Average Risk Probability (%)",
+                data: probs,
+                tension: 0.4,
+                borderWidth: 3,
+                borderColor: "#10B981",
+                backgroundColor: "rgba(16,185,129,0.2)",
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+
+    // ------------------------ Count Chart ------------------------
+    const ctx2 = document.getElementById('countChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Assessments per Day",
+                data: counts,
+                borderWidth: 2,
+                backgroundColor: "rgba(59,130,246,0.6)",
+                borderColor: "#2563EB",
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+{% endblock %}
